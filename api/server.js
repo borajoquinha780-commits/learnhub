@@ -29,6 +29,15 @@ const cors = require("cors");
 app.use(cors({ origin: process.env.FRONTEND_ORIGIN || "http://localhost:5173" }));
 
 app.use(express.json());
+if (process.env.RENDER === "true") {
+  app.use((req, res, next) => {
+    const allowed = /^\/(courses(\/\d+(\/modules)?)?|modules\/\d+\/lessons)?$/;
+    if (req.method === "GET" && allowed.test(req.path)) {
+      return next();
+    }
+    res.status(403).json({ error: "Operação indisponível nesta demonstração." });
+  });
+}
 
 app.use("/users", userRoutes);
 app.use("/courses", courseRoutes);
